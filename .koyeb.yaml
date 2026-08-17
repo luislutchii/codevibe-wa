@@ -1,0 +1,39 @@
+# .koyeb.yaml
+# Configuração declarativa para deploy no Koyeb (commit no repo)
+# Deploy automático via GitHub Actions ou CLI: koyeb deployment create codevibe-wa-worker/worker --git-branch main
+
+definition:
+  name: codevibe-wa-worker
+  services:
+    - name: worker
+      git:
+        url: https://github.com/${{ github.repository }}
+        branch: main
+        build_command: npm ci && npm run build
+        run_command: npm run start:worker
+      instance_type: nano           # Free tier: 0.1 vCPU, 512MB RAM
+      regions: [was]                # Washington (mais próximo BR no free)
+      env:
+        - name: NODE_ENV
+          value: production
+        - name: WORKER_ENABLED
+          value: "true"
+        - name: SUPABASE_URL
+          value: ${SUPABASE_URL}
+        - name: SUPABASE_SERVICE_ROLE_KEY
+          value: ${SUPABASE_SERVICE_ROLE_KEY}
+        - name: SUPABASE_BUCKET
+          value: codevibe-sessions
+        - name: WEBHOOK_URL
+          value: ${WEBHOOK_URL}
+        - name: WEBHOOK_SECRET
+          value: ${WEBHOOK_SECRET}
+      ports:
+        - port: 3000
+          protocol: http
+          expose: false             # Worker não precisa porta pública
+      health_check:
+        path: /health
+        port: 3000
+        interval: 30
+        timeout: 10

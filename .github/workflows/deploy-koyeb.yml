@@ -1,0 +1,58 @@
+# .github/workflows/deploy-koyeb.yml
+# CI/CD: Build + Deploy Worker para Koyeb no push para main
+# Requer secret KOYEB_TOKEN no GitHub (Settings > Secrets > Actions)
+
+name: Deploy Worker to Koyeb
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'src/**'
+      - 'package.json'
+      - 'package-lock.json'
+      - 'tsconfig.json'
+      - 'Dockerfile'
+      - '.koyeb.yaml'
+  workflow_dispatch:
+
+env:
+  KOYEB_APP: codevibe-wa-worker
+  KOYEB_SERVICE: worker
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Install deps
+        run: npm ci
+
+      - name: Build
+        run: npm run build
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Install Koyeb CLI
+        run: curl -fsSL https://cli.koyeb.com/install.sh | sh
+
+      - name: Deploy to Koyeb
+        env:
+          KOYEB_TOKEN: ${{ secrets.KOYEB_TOKEN }}
+        run: |
+          koyeb auth login --token $KOYEB_TOKEN
+          koyeb deployment create $KOYEB_APP/$KOYEB_SERVICE \
+            --git-branch main \
+            --git-commit ${{ github.sha }}

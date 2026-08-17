@@ -1,0 +1,36 @@
+# docker-compose.worker.yml
+# Deploy do Worker no Oracle Cloud (ou qualquer VPS) via Docker Compose
+# Uso: docker compose -f docker-compose.worker.yml up -d --build
+
+version: '3.8'
+
+services:
+  worker:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: codevibe-worker
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      - NODE_ENV=production
+      - WORKER_ENABLED=true
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:3000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 20s
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+    deploy:
+      resources:
+        limits:
+          cpus: '3.5'
+          memory: 20G
+
+# Para múltiplos workers (scale horizontal):
+# docker compose -f docker-compose.worker.yml up -d --scale worker=4

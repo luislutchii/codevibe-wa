@@ -1,0 +1,78 @@
+{
+  "name": "codevibe-wa",
+  "version": "1.0.0",
+  "description": "CodeVibe WA - API REST para automação WhatsApp via Baileys. Multi-sessão, Serverless-ready (Vercel + Supabase + Worker contínuo)",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "scripts": {
+    "dev": "tsx watch src/index.ts",
+    "dev:worker": "tsx watch src/workers/continuous-worker.ts",
+    "build": "tsc",
+    "start": "node dist/index.js",
+    "start:worker": "node dist/workers/continuous-worker.js",
+    "lint": "eslint src --ext .ts",
+    "lint:fix": "eslint src --ext .ts --fix",
+    "format": "prettier --write src",
+    "typecheck": "tsc --noEmit",
+    "db:push": "tsx scripts/push-schema.ts",
+    "vercel:dev": "vercel dev"
+  },
+  "keywords": [
+    "whatsapp",
+    "baileys",
+    "api",
+    "rest",
+    "automation",
+    "codevibe",
+    "supabase",
+    "vercel",
+    "multi-session"
+  ],
+  "author": "Lutchi Enterprise Systems <contato@lutchi.vercel.app>",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/lutchi/codevibe-wa"
+  },
+  "bugs": {
+    "url": "https://github.com/lutchi/codevibe-wa/issues"
+  },
+  "homepage": "https://lutchi.vercel.app/codevibe-wa",
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "dependencies": {
+    "@fastify/cors": "^9.0.1",
+    "@fastify/swagger": "^8.14.0",
+    "@fastify/swagger-ui": "^4.0.0",
+    "@supabase/supabase-js": "^2.45.0",
+    "@types/dotenv": "^6.1.1",
+    "@whiskeysockets/baileys": "^7.0.0-rc14",
+    "dotenv": "^17.4.2",
+    "fastify": "^4.28.1",
+    "qrcode": "^1.5.4",
+    "zod": "^3.23.8"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@types/node": "^22.5.0",
+    "@types/qrcode": "^1.5.5",
+    "eslint": "^9.9.1",
+    "eslint-plugin-prettier": "^5.5.6",
+    "prettier": "^3.3.3",
+    "tsx": "^4.19.0",
+    "typescript": "^5.5.4",
+    "typescript-eslint": "^8.67.0"
+  },
+  "pino": {
+    "level": "info",
+    "transport": {
+      "target": "pino-pretty",
+      "options": {
+        "colorize": true,
+        "translateTime": "HH:MM:ss Z",
+        "ignore": "pid,hostname"
+      }
+    }
+  }
+}
